@@ -11,7 +11,7 @@ export default function Sidebar() {
       <div className="flex flex-col mt-6">
 
         <Link
-          to="/admin"
+          to="/admin/dashboard"
           className="px-6 py-3 hover:bg-gray-800"
         >
           Dashboard

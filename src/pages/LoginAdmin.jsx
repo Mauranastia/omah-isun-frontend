@@ -37,7 +37,7 @@ export default function LoginAdmin() {
 
       alert("Login berhasil");
 
-      navigate("/admin/dashboard");
+      window.location.href = "/admin/dashboard";
     } catch (error) {
       alert(
         error.response?.data?.message || "Email atau password salah"

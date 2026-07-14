@@ -59,7 +59,14 @@ function App() {
       />
 
       <Route path="/admin/login"element={<LoginAdmin />} />
-      <Route path="/admin/finance" element={<FinanceAdmin />} />
+      <Route
+        path="/admin/finance"
+        element={
+          <ProtectedRoute>
+            <FinanceAdmin />
+          </ProtectedRoute>
+        }
+      />
     </Routes>
   );
 }

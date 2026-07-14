@@ -12,7 +12,7 @@ export default function RoomsAdmin() {
   capacity: "",
   description: "",
   facilities: "",
-  image: "",
+  image: null,
   });
 
   const [editId, setEditId] = useState(null);
@@ -37,33 +37,61 @@ export default function RoomsAdmin() {
   // INPUT FORM
   // ========================
   const handleChange = (e) => {
+
+  if (e.target.type === "file") {
+    setForm({
+      ...form,
+      image: e.target.files[0],
+    });
+  } else {
     setForm({
       ...form,
       [e.target.name]: e.target.value,
     });
-  };
+  }
+
+};
 
   // ========================
   // TAMBAH KAMAR
   // ========================
-  const addRoom = async () => {
-    try {
-      await axios.post("https://omah-isun-backend-production.up.railway.app/api/rooms", form);
+    const addRoom = async () => {
+      try {
 
-      alert("Kamar berhasil ditambahkan");
+        const data = new FormData();
 
-      setForm({
-        name: "",
-        capacity: "",
-        description: "",
-        facilities: "",
-        image: "",
-      });
-      getRooms();
-    } catch (error) {
-      console.log(error);
-    }
-  };
+        data.append("name", form.name);
+        data.append("capacity", form.capacity);
+        data.append("description", form.description);
+        data.append("facilities", form.facilities);
+        data.append("image", form.image);
+
+        await axios.post(
+          "https://omah-isun-backend-production.up.railway.app/api/rooms",
+          data,
+          {
+            headers: {
+              "Content-Type": "multipart/form-data",
+            },
+          }
+        );
+
+        alert("Kamar berhasil ditambahkan");
+
+        setForm({
+          name: "",
+          capacity: "",
+          description: "",
+          facilities: "",
+          image: null,
+        });
+
+        getRooms();
+
+      } catch (error) {
+        console.log(error);
+      }
+    };
 
   // ========================
   // EDIT
@@ -88,11 +116,28 @@ export default function RoomsAdmin() {
   // ========================
   // UPDATE
   // ========================
-  const updateRoom = async () => {
+    const updateRoom = async () => {
     try {
+
+      const data = new FormData();
+
+      data.append("name", form.name);
+      data.append("capacity", form.capacity);
+      data.append("description", form.description);
+      data.append("facilities", form.facilities);
+
+      if (form.image) {
+        data.append("image", form.image);
+      }
+
       await axios.put(
         `https://omah-isun-backend-production.up.railway.app/api/rooms/${editId}`,
-        form
+        data,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
       );
 
       alert("Kamar berhasil diubah");
@@ -102,17 +147,17 @@ export default function RoomsAdmin() {
         capacity: "",
         description: "",
         facilities: "",
-        image: "",
+        image: null,
       });
 
       setEditId(null);
 
       getRooms();
+
     } catch (error) {
       console.log(error);
     }
   };
-
   // ========================
   // DELETE
   // ========================
@@ -147,7 +192,7 @@ export default function RoomsAdmin() {
       capacity: "",
       description: "",
       facilities: "",
-      image: "",
+      image: null,
     });
   };
 
@@ -213,10 +258,9 @@ export default function RoomsAdmin() {
               />
 
               <input
-                type="text"
+                type="file"
                 name="image"
-                placeholder="room1.png"
-                value={form.image}
+                accept="image/*"
                 onChange={handleChange}
                 className="border rounded-lg p-3"
               />

@@ -9,7 +9,7 @@ export default function GalleryAdmin() {
 
   const [form, setForm] = useState({
     title: "",
-    image: "",
+    image: null,
   });
 
   const [editId, setEditId] = useState(null);
@@ -34,31 +34,53 @@ export default function GalleryAdmin() {
   // HANDLE INPUT
   // ==========================
   const handleChange = (e) => {
+  if (e.target.type === "file") {
+    setForm({
+      ...form,
+      image: e.target.files[0],
+    });
+  } else {
     setForm({
       ...form,
       [e.target.name]: e.target.value,
     });
-  };
+  }
+};
 
   // ==========================
   // TAMBAH GALERI
   // ==========================
   const addGallery = async () => {
-    try {
-      await axios.post("https://omah-isun-backend-production.up.railway.app/api/gallery", form);
+  try {
 
-      alert("Galeri berhasil ditambahkan");
+    const data = new FormData();
 
-      setForm({
-        title: "",
-        image: "",
-      });
+    data.append("title", form.title);
+    data.append("image", form.image);
 
-      getGallery();
-    } catch (error) {
-      console.log(error);
-    }
-  };
+    await axios.post(
+      "https://omah-isun-backend-production.up.railway.app/api/gallery",
+      data,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+
+    alert("Galeri berhasil ditambahkan");
+
+    setForm({
+      title: "",
+      image: null,
+    });
+
+    getGallery();
+
+  } catch (error) {
+    console.log(error);
+  }
+};
 
   // ==========================
   // EDIT
@@ -66,7 +88,7 @@ export default function GalleryAdmin() {
   const editGallery = (item) => {
     setForm({
       title: item.title,
-      image: item.image,
+      image: null,
     });
 
     setEditId(item.id);
@@ -81,26 +103,41 @@ export default function GalleryAdmin() {
   // UPDATE
   // ==========================
   const updateGallery = async () => {
-    try {
-      await axios.put(
-        `https://omah-isun-backend-production.up.railway.app/api/gallery/${editId}`,
-        form
-      );
+  try {
 
-      alert("Galeri berhasil diperbarui");
+    const data = new FormData();
 
-      setEditId(null);
+    data.append("title", form.title);
 
-      setForm({
-        title: "",
-        image: "",
-      });
-
-      getGallery();
-    } catch (error) {
-      console.log(error);
+    if (form.image) {
+      data.append("image", form.image);
     }
-  };
+
+    await axios.put(
+      `https://omah-isun-backend-production.up.railway.app/api/gallery/${editId}`,
+      data,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+
+    alert("Galeri berhasil diperbarui");
+
+    setEditId(null);
+
+    setForm({
+      title: "",
+      image: null,
+    });
+
+    getGallery();
+
+  } catch (error) {
+    console.log(error);
+  }
+};
 
   // ==========================
   // DELETE
@@ -133,7 +170,7 @@ export default function GalleryAdmin() {
 
     setForm({
       title: "",
-      image: "",
+      image: null,
     });
   };
     return (
@@ -168,30 +205,14 @@ export default function GalleryAdmin() {
               />
 
               <input
-                type="text"
+                type="file"
                 name="image"
-                placeholder="Nama File Gambar (contoh: gallery1.jpg)"
-                value={form.image}
+                accept="image/*"
                 onChange={handleChange}
                 className="border rounded-lg p-3"
               />
 
               {/* Preview */}
-              {form.image && (
-                <div>
-
-                  <p className="font-semibold mb-2">
-                    Preview
-                  </p>
-
-                  <img
-                    src={`/images/${form.image}`}
-                    alt="Preview"
-                    className="w-60 h-40 object-cover rounded-lg border"
-                  />
-
-                </div>
-              )}
 
               <div className="flex gap-3">
 

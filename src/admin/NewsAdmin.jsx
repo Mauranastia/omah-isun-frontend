@@ -8,16 +8,17 @@ export default function NewsAdmin() {
   const [news, setNews] = useState([]);
 
   const [form, setForm] = useState({
-    title: "",
-    date: "",
-    description: "",
-    content: "",
-    image: "",
-    category: "berita",
-  });
+  title: "",
+  date: "",
+  description: "",
+  content: "",
+  category: "berita",
+});
+
+const [imageFile, setImageFile] = useState(null);
 
   const [editId, setEditId] = useState(null);
-
+ 
   // ==========================
   // GET DATA
   // ==========================
@@ -38,85 +39,121 @@ export default function NewsAdmin() {
   // HANDLE INPUT
   // ==========================
   const handleChange = (e) => {
+  if (e.target.name === "image") {
+    setImageFile(e.target.files[0]);
+  } else {
     setForm({
       ...form,
       [e.target.name]: e.target.value,
     });
-  };
-
+  }
+};
   // ==========================
   // TAMBAH BERITA
   // ==========================
   const addNews = async () => {
-    try {
-      await axios.post("https://omah-isun-backend-production.up.railway.app/api/news", form);
+  try {
+    const data = new FormData();
 
-      alert("Berita berhasil ditambahkan");
+    data.append("title", form.title);
+    data.append("date", form.date);
+    data.append("description", form.description);
+    data.append("content", form.content);
+    data.append("category", form.category);
 
-      setForm({
-        title: "",
-        date: "",
-        description: "",
-        content: "",
-        image: "",
-        category: "berita",
-      });
-
-      getNews();
-    } catch (error) {
-      console.log(error);
+    if (imageFile) {
+      data.append("image", imageFile);
     }
-  };
 
+    await axios.post(
+      "https://omah-isun-backend-production.up.railway.app/api/news",
+      data
+    );
+
+    alert("Berita berhasil ditambahkan");
+
+    setForm({
+      title: "",
+      date: "",
+      description: "",
+      content: "",
+      category: "berita",
+    });
+
+setImageFile(null);
+
+document.querySelector('input[name="image"]').value = "";
+
+    setImageFile(null);
+
+    getNews();
+  } catch (error) {
+    console.log(error);
+  }
+};
   // ==========================
   // EDIT
   // ==========================
   const editNews = (item) => {
-    setForm({
-      title: item.title,
-      date: item.date?.split("T")[0] || item.date,
-      description: item.description,
-      content: item.content,
-      image: item.image,
-      category: item.category,
-    });
+  setForm({
+    title: item.title,
+    date: item.date?.split("T")[0] || item.date,
+    description: item.description,
+    content: item.content,
+    category: item.category,
+  });
 
-    setEditId(item.id);
+  setImageFile(null);
+  setEditId(item.id);
 
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  };
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth",
+  });
+};
 
   // ==========================
   // UPDATE
   // ==========================
   const updateNews = async () => {
-    try {
-      await axios.put(
-        `https://omah-isun-backend-production.up.railway.app/api/news/${editId}`,
-        form
-      );
+  try {
+    const data = new FormData();
 
-      alert("Berita berhasil diperbarui");
+    data.append("title", form.title);
+    data.append("date", form.date);
+    data.append("description", form.description);
+    data.append("content", form.content);
+    data.append("category", form.category);
 
-      setForm({
-        title: "",
-        date: "",
-        description: "",
-        content: "",
-        image: "",
-        category: "berita",
-      });
-
-      setEditId(null);
-
-      getNews();
-    } catch (error) {
-      console.log(error);
+    if (imageFile) {
+      data.append("image", imageFile);
     }
-  };
+
+    await axios.put(
+      `https://omah-isun-backend-production.up.railway.app/api/news/${editId}`,
+      data
+    );
+
+    alert("Berita berhasil diperbarui");
+
+    setEditId(null);
+
+    setForm({
+      title: "",
+      date: "",
+      description: "",
+      content: "",
+      category: "berita",
+    });
+
+    setImageFile(null);
+    document.querySelector('input[name="image"]').value = "";
+
+    getNews();
+  } catch (error) {
+    console.log(error);
+  }
+};
 
   // ==========================
   // DELETE
@@ -143,17 +180,19 @@ export default function NewsAdmin() {
   // BATAL EDIT
   // ==========================
   const cancelEdit = () => {
-    setEditId(null);
+  setEditId(null);
 
-    setForm({
-      title: "",
-      date: "",
-      description: "",
-      content: "",
-      image: "",
-      category: "berita",
-    });
-  };
+  setForm({
+    title: "",
+    date: "",
+    description: "",
+    content: "",
+    category: "berita",
+  });
+
+  setImageFile(null);
+};
+
     return (
     <div className="flex">
       <Sidebar />
@@ -212,13 +251,27 @@ export default function NewsAdmin() {
               />
 
               <input
-                type="text"
+                type="file"
                 name="image"
-                placeholder="Nama Gambar (contoh: berita1.jpg)"
-                value={form.image}
+                accept="image/*"
                 onChange={handleChange}
                 className="border rounded-lg p-3"
               />
+              {imageFile ? (
+                <img
+                  src={URL.createObjectURL(imageFile)}
+                  alt="Preview"
+                  className="w-60 rounded-lg mt-2"
+                />
+              ) : (
+                editId && (
+                  <img
+                    src={`https://omah-isun-backend-production.up.railway.app/uploads/${news.find(n => n.id === editId)?.image}`}
+                    alt="Preview"
+                    className="w-60 rounded-lg mt-2"
+                  />
+                )
+              )}
 
               <select
                 name="category"
@@ -289,7 +342,7 @@ export default function NewsAdmin() {
 
                     <td>
                       <img
-                        src={`/images/${item.image}`}
+                        src={`https://omah-isun-backend-production.up.railway.app/uploads/${item.image}`}
                         alt={item.title}
                         className="w-24 h-16 object-cover rounded mx-auto"
                       />
