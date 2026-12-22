@@ -46,7 +46,11 @@ export default function Rooms() {
           >
 
             <img
-              src={`https://omah-isun-backend-production.up.railway.app/uploads/${room.image}`}
+              src={
+                room.image?.startsWith("http")
+                  ? room.image
+                  : `https://omah-isun-backend-production.up.railway.app/uploads/${room.image}`
+              }
               alt={room.name}
               className="w-full h-56 object-cover"
             />

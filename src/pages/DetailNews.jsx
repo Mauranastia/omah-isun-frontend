@@ -41,7 +41,11 @@ export default function DetailNews() {
         <div className="bg-white rounded-2xl overflow-hidden shadow-xl">
 
           <img
-            src={`https://omah-isun-backend-production.up.railway.app/uploads/${news.image}`}
+            src={
+              news.image?.startsWith("http")
+                ? news.image
+                : `https://omah-isun-backend-production.up.railway.app/uploads/${news.image}`
+            }
             alt={news.title}
             className="w-full h-[300px] md:h-[500px] object-cover"
           />

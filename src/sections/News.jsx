@@ -110,7 +110,11 @@ export default function News() {
               >
 
                 <img
-                  src={`https://omah-isun-backend-production.up.railway.app/uploads/${item.image}`}
+                  src={
+                    item.image?.startsWith("http")
+                      ? item.image
+                      : `https://omah-isun-backend-production.up.railway.app/uploads/${item.image}`
+                  }
                   alt={item.title}
                   className="w-full h-48 object-cover rounded-lg mb-4"
                 />

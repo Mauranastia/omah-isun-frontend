@@ -11,6 +11,8 @@ import NewsAdmin from "./admin/NewsAdmin";
 import GalleryAdmin from "./pages/GalleryAdmin";
 import LoginAdmin from "./pages/LoginAdmin";
 import FinanceAdmin from "./pages/FinanceAdmin";
+import ReservationsAdmin from "./pages/ReservationsAdmin";
+
 
 function App() {
   return (
@@ -64,6 +66,15 @@ function App() {
         element={
           <ProtectedRoute>
             <FinanceAdmin />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/admin/reservations"
+        element={
+          <ProtectedRoute>
+            <ReservationsAdmin />
           </ProtectedRoute>
         }
       />

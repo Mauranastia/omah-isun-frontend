@@ -11,6 +11,15 @@ export default function Dashboard() {
   const [gallery, setGallery] = useState(0);
   const [income, setIncome] = useState(0);
 
+  const [reservations, setReservations] = useState([]);
+  const [reservationStats, setReservationStats] = useState({
+    pending: 0,
+    confirmed: 0,
+    checked_in: 0,
+    checked_out: 0,
+    cancelled: 0,
+  });
+
   useEffect(() => {
     getDashboard();
   }, []);
@@ -35,6 +44,22 @@ export default function Dashboard() {
       );
 
       setIncome(total);
+
+      const reservationRes = await axios.get(
+      "https://omah-isun-backend-production.up.railway.app/api/reservations"
+    );
+
+    const reservationData = reservationRes.data;
+    console.log("Data reservasi Dashboard:", reservationRes.data);
+    setReservations(reservationData);
+
+    setReservationStats({
+      pending: reservationData.filter((item) => item.status === "pending").length,
+      confirmed: reservationData.filter((item) => item.status === "confirmed").length,
+      checked_in: reservationData.filter((item) => item.status === "checked_in").length,
+      checked_out: reservationData.filter((item) => item.status === "checked_out").length,
+      cancelled: reservationData.filter((item) => item.status === "cancelled").length,
+    });
 
     } catch (err) {
       console.log(err);
@@ -97,6 +122,74 @@ export default function Dashboard() {
               <p className="text-2xl mt-3 font-bold text-orange-500">
                 Rp {income.toLocaleString("id-ID")}
               </p>
+            
+            </div>
+          </div>
+
+            {/* Ringkasan Reservasi */}
+            <div className="mt-10">
+
+              <h2 className="text-2xl font-bold mb-6 text-gray-800">
+                Ringkasan Reservasi
+              </h2>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-5">
+
+                <div className="bg-white rounded-xl shadow p-5 border-l-4 min-w-0 border-gray-500">
+                  <h3 className="text-sm font-semibold text-gray-600">
+                    Total Reservasi
+                  </h3>
+                  <p className="text-3xl font-bold mt-3 text-gray-700">
+                    {reservations.length}
+                  </p>
+                </div>
+
+                <div className="bg-white rounded-xl shadow p-5 border-l-4 min-w-0 border-yellow-500">
+                  <h3 className="text-sm font-semibold text-gray-600">
+                    Pending
+                  </h3>
+                  <p className="text-3xl font-bold mt-3 text-yellow-600">
+                    {reservationStats.pending}
+                  </p>
+                </div>
+
+                <div className="bg-white rounded-xl shadow p-5 border-l-4 min-w-0 border-blue-500">
+                  <h3 className="text-sm font-semibold text-gray-600">
+                    Confirmed
+                  </h3>
+                  <p className="text-3xl font-bold mt-3 text-blue-600">
+                    {reservationStats.confirmed}
+                  </p>
+                </div>
+
+                <div className="bg-white rounded-xl shadow p-5 border-l-4 min-w-0 border-green-500">
+                  <h3 className="text-sm font-semibold text-gray-600">
+                    Checked In
+                  </h3>
+                  <p className="text-3xl font-bold mt-3 text-green-600">
+                    {reservationStats.checked_in}
+                  </p>
+                </div>
+
+                <div className="bg-white rounded-xl shadow p-5 border-l-4 min-w-0 border-purple-500">
+                  <h3 className="text-sm font-semibold text-gray-600">
+                    Checked Out
+                  </h3>
+                  <p className="text-3xl font-bold mt-3 text-purple-600">
+                    {reservationStats.checked_out}
+                  </p>
+                </div>
+
+                <div className="bg-white rounded-xl shadow p-5 border-l-4 min-w-0 border-red-500">
+                  <h3 className="text-sm font-semibold text-gray-600">
+                    Cancelled
+                  </h3>
+                  <p className="text-3xl font-bold mt-3 text-red-600">
+                    {reservationStats.cancelled}
+                  </p>
+                </div>
+
+
             </div>
 
           </div>

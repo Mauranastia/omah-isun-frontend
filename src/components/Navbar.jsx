@@ -1,12 +1,11 @@
+
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [isLogin, setIsLogin] = useState(false);
-  const navigate = useNavigate();
 
-  // Efek untuk mengubah warna navbar saat scroll
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 50);
@@ -17,29 +16,16 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Cek apakah admin sudah login
   useEffect(() => {
     const token = localStorage.getItem("token");
-
-    if (token) {
-      setIsLogin(true);
-    } else {
-      setIsLogin(false);
-    }
+    setIsLogin(!!token);
   }, []);
 
-  // Logout
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-
     setIsLogin(false);
-   const handleLogout = () => {
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-
-      window.location.href = "/";
-    };
+    window.location.href = "/";
   };
 
   return (
@@ -58,23 +44,27 @@ export default function Navbar() {
 
         <div className="flex items-center gap-6 text-white">
 
-          <a href="#home" className="hover:text-emerald-400">
+          <a href="/#home" className="hover:text-emerald-400">
             Home
           </a>
 
-          <a href="#about" className="hover:text-emerald-400">
+          <a href="/#about" className="hover:text-emerald-400">
             About
           </a>
 
-          <a href="#rooms" className="hover:text-emerald-400">
+          <a href="/#rooms" className="hover:text-emerald-400">
             Rooms
           </a>
 
-          <a href="#gallery" className="hover:text-emerald-400">
+          <a href="/#gallery" className="hover:text-emerald-400">
             Gallery
           </a>
 
-          <a href="#contact" className="hover:text-emerald-400">
+          <a href="/#news" className="hover:text-emerald-400">
+            News
+          </a>
+
+          <a href="/#contact" className="hover:text-emerald-400">
             Contact
           </a>
 
@@ -104,7 +94,6 @@ export default function Navbar() {
           )}
 
         </div>
-
       </div>
     </div>
   );

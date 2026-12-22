@@ -25,6 +25,13 @@ export default function Sidebar() {
         </Link>
 
         <Link
+          to="/admin/reservations"
+          className="px-6 py-3 hover:bg-gray-800"
+        >
+          Manajemen Reservasi
+        </Link>
+
+        <Link
           to="/admin/news"
           className="px-6 py-3 hover:bg-gray-800"
         >
