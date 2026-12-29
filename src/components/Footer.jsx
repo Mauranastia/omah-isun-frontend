@@ -20,6 +20,7 @@ export default function Footer() {
             <li><a href="#about" className="hover:text-emerald-400">About</a></li>
             <li><a href="#rooms" className="hover:text-emerald-400">Rooms</a></li>
             <li><a href="#gallery" className="hover:text-emerald-400">Gallery</a></li>
+            <li><a href="#news" className="hover:text-emerald-400">News</a></li>
             <li><a href="#contact" className="hover:text-emerald-400">Contact</a></li>
           </ul>
         </div>
