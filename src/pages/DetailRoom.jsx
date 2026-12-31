@@ -21,6 +21,7 @@ export default function DetailRoom() {
   const [room, setRoom] = useState(null);
   const [form, setForm] = useState(initialForm);
   const [loading, setLoading] = useState(false);
+  const [confirmation, setConfirmation] = useState(null);
 
   const getRoom = async () => {
     try {
@@ -99,9 +100,18 @@ export default function DetailRoom() {
 
       await axios.post(`${API_URL}/reservations`, data);
 
-      alert(
-        "Reservasi berhasil dikirim! Silakan menunggu konfirmasi dari pihak Omah Isun."
-      );
+      setConfirmation({
+        name: form.name,
+        phone: form.phone,
+        email: form.email,
+        address: form.address,
+        room_name: room.name,
+        check_in: form.check_in,
+        check_out: form.check_out,
+        nights: nights,
+        total_price: totalPrice,
+        payment_method: form.payment_method,
+      });
 
       setForm(initialForm);
     } catch (error) {
@@ -176,7 +186,104 @@ export default function DetailRoom() {
         </div>
 
         {/* FORM RESERVASI */}
-        <div className="bg-white rounded-2xl shadow-xl p-8 mt-10">
+        {/* KONFIRMASI RESERVASI */}
+{confirmation && (
+  <div className="bg-white rounded-2xl shadow-xl p-8 mt-10">
+
+    <div className="text-center mb-6">
+      <div className="text-emerald-600 text-5xl mb-3">
+        ✓
+      </div>
+
+      <h2 className="text-3xl font-bold text-emerald-700">
+        Reservasi Berhasil!
+      </h2>
+
+      <p className="text-gray-600 mt-2">
+        Pesanan kamu berhasil dikirim.
+        Silakan menunggu konfirmasi dari pihak Omah Isun.
+      </p>
+    </div>
+
+    <div className="bg-emerald-50 rounded-xl p-5 space-y-3">
+
+      <h3 className="font-bold text-xl mb-4">
+        Detail Reservasi
+      </h3>
+
+      <div className="flex justify-between gap-3">
+        <span>Nama Tamu</span>
+        <strong>{confirmation.name}</strong>
+      </div>
+
+      <div className="flex justify-between gap-3">
+        <span>Nomor HP</span>
+        <strong>{confirmation.phone}</strong>
+      </div>
+
+      <div className="flex justify-between gap-3">
+        <span>Email</span>
+        <strong className="break-all text-right">
+          {confirmation.email}
+        </strong>
+      </div>
+
+      <div className="flex justify-between gap-3">
+        <span>Kamar</span>
+        <strong>{confirmation.room_name}</strong>
+      </div>
+
+      <div className="flex justify-between gap-3">
+        <span>Check-in</span>
+        <strong>{confirmation.check_in}</strong>
+      </div>
+
+      <div className="flex justify-between gap-3">
+        <span>Check-out</span>
+        <strong>{confirmation.check_out}</strong>
+      </div>
+
+      <div className="flex justify-between gap-3">
+        <span>Jumlah Malam</span>
+        <strong>{confirmation.nights} malam</strong>
+      </div>
+
+      <div className="flex justify-between gap-3">
+        <span>Metode Pembayaran</span>
+        <strong>
+          {confirmation.payment_method === "transfer"
+            ? "Transfer BNI"
+            : "Tunai"}
+        </strong>
+      </div>
+
+      <div className="border-t border-emerald-200 pt-4 flex justify-between font-bold text-lg">
+        <span>Total Pembayaran</span>
+        <span className="text-emerald-700">
+          Rp {confirmation.total_price.toLocaleString("id-ID")}
+        </span>
+      </div>
+
+    </div>
+
+    <div className="bg-yellow-50 text-yellow-800 rounded-lg p-4 mt-5 text-sm">
+      Status reservasi: Menunggu konfirmasi admin.
+      Status pembayaran: Belum dibayar sampai pembayaran diterima dan dikonfirmasi.
+    </div>
+
+    <button
+      onClick={() => setConfirmation(null)}
+      className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-lg mt-6"
+    >
+      Tutup Detail Reservasi
+    </button>
+
+  </div>
+)}
+
+{/* FORM RESERVASI */}
+{!confirmation && (
+<div className="bg-white rounded-2xl shadow-xl p-8 mt-10">
           <h2 className="text-3xl font-bold mb-2">
             Form Reservasi
           </h2>
