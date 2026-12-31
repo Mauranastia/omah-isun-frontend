@@ -485,8 +485,9 @@ export default function DetailRoom() {
               {loading ? "Mengirim Reservasi..." : "Buat Reservasi"}
             </button>
 
-          </form>
+        </form>
         </div>
+)}
       </div>
     </div>
   );
